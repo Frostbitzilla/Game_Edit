@@ -28,8 +28,8 @@ Digital Game Sales and Management Platform System
 ## วิธีรันครั้งแรก
 
 ```bash
-git clone <URL ของ repo>
-cd game-platform
+git clone https://github.com/Frostbitzilla/Game_Edit.git
+cd Game_Edit
 ```
 
 ### 1. ฐานข้อมูล
@@ -49,7 +49,7 @@ copy .env.example .env      # macOS/Linux ใช้: cp .env.example .env
 # แก้ .env ใส่รหัสผ่าน Postgres ของเครื่องตัวเอง และตั้ง JWT_SECRET
 npx prisma migrate dev --name init
 npm run seed                # ข้อมูลทดสอบ (รหัสผ่านทุกบัญชี: password123)
-npm run dev                 # http://localhost:4000
+npm run dev                 # http://localhost:5000
 ```
 
 ### 3. Frontend (เปิด terminal ใหม่อีกอัน)
@@ -59,6 +59,8 @@ cd frontend
 npm install
 npm run dev                 # http://localhost:5173
 ```
+
+Frontend จะส่งคำขอ `/api` ไปยัง backend ที่ `http://localhost:5000` ดังนั้นให้เปิด backend และ frontend ค้างไว้คนละ Terminal ระหว่างทดสอบ
 
 ## บัญชีทดสอบ
 
