@@ -36,6 +36,7 @@ model User {
   updatedAt    DateTime @updatedAt
 
   developerProfile DeveloperProfile?
+  passwordResetTokens PasswordResetToken[]
   orders           Order[]
   libraryItems     LibraryItem[]
   cartItems        CartItem[]
@@ -43,6 +44,20 @@ model User {
   reviews          Review[]
   reviewReplies    ReviewReply[]
   licenseKeys      LicenseKey[]
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
 }
 
 // โปรไฟล์ผู้พัฒนา — ต้องรอ admin อนุมัติก่อนจึงอัปโหลดเกมได้

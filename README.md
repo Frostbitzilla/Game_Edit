@@ -47,10 +47,27 @@ cd backend
 npm install
 copy .env.example .env      # macOS/Linux ใช้: cp .env.example .env
 # แก้ .env ใส่รหัสผ่าน Postgres ของเครื่องตัวเอง และตั้ง JWT_SECRET
-npx prisma migrate dev --name init
+npx prisma migrate deploy
 npm run seed                # ข้อมูลทดสอบ (รหัสผ่านทุกบัญชี: password123)
 npm run dev                 # http://localhost:5000
 ```
+
+คำสั่ง migration จะสร้างตารางทั้งหมด รวมถึงตารางสำหรับโทเคนรีเซ็ตรหัสผ่าน ตาม migration ที่อยู่ใน repository แล้ว
+
+#### ตั้งค่าอีเมลรีเซ็ตรหัสผ่าน (ไม่บังคับ)
+
+หากต้องการให้ส่งอีเมลรีเซ็ตรหัสผ่านได้ ให้สร้างไฟล์ `backend/.env.local` และใส่ค่าบัญชี SMTP ของตัวเอง ไฟล์นี้ถูก ignore โดย Git อยู่แล้ว:
+
+```env
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=อีเมลผู้ส่ง
+SMTP_PASS=รหัสผ่านแอปของอีเมล
+SMTP_FROM=ชื่อร้าน <อีเมลผู้ส่ง>
+```
+
+อย่า commit หรือส่งไฟล์ `.env` / `.env.local` ให้ใช้ค่าของแต่ละเครื่องเอง หากยังไม่ตั้ง SMTP ฟังก์ชันส่งอีเมลจะยังใช้ไม่ได้
 
 ### 3. Frontend (เปิด terminal ใหม่อีกอัน)
 

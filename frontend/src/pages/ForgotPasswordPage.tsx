@@ -2,20 +2,30 @@ import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import AuthShell from "../components/AuthShell";
 import { LockIcon } from "../components/icons";
+import { api } from "../lib/api";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!email.trim()) return;
     setBusy(true);
-    // TODO: ต่อกับ POST /api/auth/forgot-password
-    await new Promise((r) => setTimeout(r, 400));
-    setBusy(false);
-    setSent(true);
+    setError("");
+    try {
+      await api<{ message: string }>("/auth/forgot-password", {
+        method: "POST",
+        body: JSON.stringify({ email: email.trim() }),
+      });
+      setSent(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "ส่งคำขอไม่สำเร็จ กรุณาลองใหม่");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -51,7 +61,7 @@ export default function ForgotPasswordPage() {
         <>
           <div role="status" className="alert alert--ok">
             <span>
-              ส่งลิงก์ตั้งรหัสผ่านใหม่ไปที่ <b>{email}</b> แล้ว กรุณาตรวจสอบกล่องจดหมาย
+              {`ถ้า ${email} ผูกกับบัญชี ระบบจะส่งลิงก์ตั้งรหัสผ่านใหม่ให้ กรุณาตรวจสอบกล่องจดหมายและโฟลเดอร์ Spam`}
             </span>
           </div>
           <Link to="/login" className="btn btn--primary btn--block">
@@ -84,6 +94,12 @@ export default function ForgotPasswordPage() {
               {busy ? "กำลังส่ง…" : "ส่งลิงก์ตั้งรหัสผ่านใหม่"}
             </button>
           </form>
+
+          {error && (
+            <p role="alert" className="alert alert--danger" style={{ margin: 0 }}>
+              {error}
+            </p>
+          )}
 
           <p className="muted" style={{ margin: 0, textAlign: "center", fontSize: 15 }}>
             จำรหัสผ่านได้แล้ว? <Link to="/login">เข้าสู่ระบบ</Link>

@@ -9,7 +9,7 @@ import { useShop } from "../store/shop";
  * ขั้นที่ 2 — ชำระเงิน (ระบบจำลอง)
  *
  * ข้อมูลบัตรอยู่แค่ใน state ของหน้านี้ ไม่ถูกส่ง ไม่ถูกบันทึก และไม่ถูกเขียนลง log
- * เลขบัตรทดสอบ: 4242… = สำเร็จ · 4000… = ถูกปฏิเสธ
+ * รับเลขบัตรจำลองทุกชุดที่มี 16 หลัก โดยไม่ส่งหรือบันทึกข้อมูลบัตร
  */
 
 type Method = "card" | "promptpay";
@@ -129,9 +129,7 @@ export default function CheckoutPage() {
     if (!EMAIL_RE.test(email.trim())) return fail("email", "อีเมลไม่ถูกต้อง");
     if (method === "card") {
       const digits = card.replace(/\D/g, "");
-      if (digits.length !== 16) return fail("card", "กรุณากรอกเลขบัตรทดสอบให้ครบ 16 หลัก");
-      if (!digits.startsWith("4242") && !digits.startsWith("4000"))
-        return fail("card", "ระบบจำลองรับเฉพาะเลขบัตรทดสอบที่ขึ้นต้นด้วย 4242 หรือ 4000");
+      if (digits.length !== 16) return fail("card", "กรุณากรอกเลขบัตรให้ครบ 16 หลัก");
       if (!expIsValid(exp)) return fail("exp", "วันหมดอายุไม่ถูกต้อง (รูปแบบ MM/YY และยังไม่หมดอายุ)");
       if (!/^\d{3,4}$/.test(cvc)) return fail("cvc", "CVC ต้องเป็นตัวเลข 3–4 หลัก");
     }
@@ -148,17 +146,10 @@ export default function CheckoutPage() {
     // TODO: ต่อกับ POST /api/orders/checkout — ส่งเฉพาะรายการเกม ไม่ส่งข้อมูลบัตร
     await new Promise((r) => setTimeout(r, 900));
 
-    const declined = method === "card" && card.replace(/\D/g, "").startsWith("4000");
     // ล้างข้อมูลบัตรทันทีหลังใช้งาน ไม่ว่าผลจะเป็นอย่างไร
     setCard("");
     setExp("");
     setCvc("");
-
-    if (declined) {
-      setPaying(false);
-      setError({ field: "card", text: "การชำระเงินถูกปฏิเสธ (บัตรทดสอบ 4000…) — ไม่มีการตัดเงิน ลองใหม่ด้วยเลข 4242…" });
-      return;
-    }
 
     try {
       const order = await shop.checkout(method === "card" ? "MOCK_CARD" : "MOCK_QR");
@@ -257,13 +248,13 @@ export default function CheckoutPage() {
             {method === "card" ? (
               <>
                 <div className="field">
-                  <label htmlFor="co-card">หมายเลขบัตร (ใช้เลขทดสอบ)</label>
+                  <label htmlFor="co-card">หมายเลขบัตร (จำลอง)</label>
                   <input
                     id="co-card"
                     className="mono"
                     inputMode="numeric"
                     autoComplete="off"
-                    placeholder="4242 4242 4242 4242"
+                    placeholder="1234 5678 9012 3456"
                     value={card}
                     aria-invalid={invalid("card")}
                     onChange={(e) => { setCard(formatCard(e.target.value)); clear(); }}
@@ -298,7 +289,7 @@ export default function CheckoutPage() {
                   </div>
                 </div>
                 <p className="muted" style={{ margin: 0, fontSize: 13 }}>
-                  เลขบัตรทดสอบ: 4242… = สำเร็จ · 4000… = ถูกปฏิเสธ (ใช้สาธิตกรณีชำระเงินไม่สำเร็จ)
+                  ใช้เลขใดก็ได้ให้ครบ 16 หลัก ระบบนี้จำลองการชำระเงินและไม่ส่งหรือเก็บข้อมูลบัตร
                 </p>
               </>
             ) : (

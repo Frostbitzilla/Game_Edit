@@ -12,6 +12,7 @@ import {
   UsersIcon,
 } from "../components/icons";
 import { useShop } from "../store/shop";
+import { auth } from "../lib/api";
 
 const SIDEBAR: SidebarItem[] = [
   { label: "ภาพรวม", icon: <ChartIcon />, target: "overview" },
@@ -38,6 +39,7 @@ const MAX_FILE_MB = 200;
 
 export default function DevDashboardPage() {
   const shop = useShop();
+  const accountName = auth.user?.displayName?.trim() || auth.user?.email?.split("@")[0] || "ผู้พัฒนา";
   const [range, setRange] = useState(14);
 
   /* ฟอร์มอัปโหลดเกม */
@@ -128,7 +130,7 @@ export default function DevDashboardPage() {
     >
       <div className="row row--between" id="overview">
         <div>
-          <h1 className="page-title">สวัสดี, {CURRENT_DEV}</h1>
+          <h1 className="page-title">สวัสดี, {accountName}</h1>
           <p className="muted" style={{ margin: 0 }}>
             เกมที่เผยแพร่แล้ว {approved.length} เกม · รอตรวจสอบ {pending.length} เกม
           </p>

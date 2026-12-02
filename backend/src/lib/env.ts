@@ -1,6 +1,8 @@
 import dotenv from "dotenv";
 
-dotenv.config();
+// Keep local SMTP credentials in ignored .env.local; regular .env fills the remaining settings.
+dotenv.config({ path: ".env.local" });
+dotenv.config({ path: ".env" });
 
 function required(name: string): string {
   const value = process.env[name];
@@ -20,4 +22,11 @@ export const env = {
   corsOrigin: process.env.CORS_ORIGIN ?? "http://localhost:5173",
   uploadDir: process.env.UPLOAD_DIR ?? "./uploads",
   maxGameFileBytes: Number(process.env.MAX_GAME_FILE_MB ?? 200) * 1024 * 1024,
+  smtpHost: process.env.SMTP_HOST ?? "",
+  smtpPort: Number(process.env.SMTP_PORT ?? 587),
+  smtpSecure: process.env.SMTP_SECURE === "true",
+  smtpUser: process.env.SMTP_USER ?? "",
+  smtpPass: process.env.SMTP_PASS ?? "",
+  smtpFrom: process.env.SMTP_FROM?.trim() || process.env.SMTP_USER?.trim() || "",
+  frontendUrl: process.env.FRONTEND_URL ?? process.env.CORS_ORIGIN ?? "http://localhost:5173",
 };
